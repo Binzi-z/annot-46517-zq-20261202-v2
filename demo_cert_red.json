@@ -1,0 +1,187 @@
+{
+  "model_version": "audit-bands-1.0",
+  "model": {
+    "time": "离散整数刻度",
+    "band_A": "t ≡ 0 (mod p)",
+    "band_B": "t ≡ d (mod q)，共享校准后仅相对相位 d 未知",
+    "miss_rule": "同一时刻至多一个记录器漏测",
+    "blind_interval_predicate": "区间内无碰撞刻度（两带同刻计划采样）",
+    "rotation": "r ∈ [0,R) 重置 B 带，重置后相位 d1 ∈ [0,g)",
+    "event_classes": {
+      "C1": "同刻漏测：含至少一个被漏计划采样刻度",
+      "C2": "轮换重置：含重置点 r",
+      "C3A": "跨 A 带周期边界",
+      "C3B": "跨 B 带周期边界"
+    }
+  },
+  "params": {
+    "p": 12,
+    "q": 18,
+    "d": 1,
+    "R": 4
+  },
+  "facts": {
+    "g": 6,
+    "L_lcm": 36,
+    "has_collision": false,
+    "first_collision": null,
+    "audit_verdict": "RED: 存在无界可漏报区间，持续越界可能永不被外部审计看见"
+  },
+  "events": {
+    "C1": {
+      "event_id": "C1",
+      "title": "同刻漏测",
+      "lmin": 1,
+      "lmin_witness": [
+        0,
+        0
+      ],
+      "lmax": "UNBOUNDED",
+      "lmax_witness": null,
+      "proof": {
+        "collision_criterion": "gcd(p,q) divides d",
+        "g": 6,
+        "L": 36,
+        "reason": "g 不整除 d，CRT 无解，全程无碰撞"
+      },
+      "enumeration": null,
+      "work": {
+        "gcd_lcm": 2,
+        "divisibility_check": 1,
+        "_total": 3
+      }
+    },
+    "C2": {
+      "event_id": "C2",
+      "title": "轮换重置",
+      "lmin": 1,
+      "lmin_witness": [
+        1,
+        1
+      ],
+      "lmax": "UNBOUNDED",
+      "lmax_witness": null,
+      "proof": {
+        "rotation_window": 4,
+        "post_phase_freedom": 18,
+        "phase_enumeration_size": 72,
+        "lmin_witness_construction": {
+          "r": 1,
+          "d1": 0,
+          "note": "r* 处两带不同时采样（A 缺席或 B 相位被避开），该刻度可单独漏报"
+        },
+        "lmin_minimality": "长度 1 是非空整数区间的最小可能长度",
+        "lmax_reason": "g=6>1：重置后相位可取 d1=1，g ∤ d1 使新半线碰撞同余组无解；含重置点 r 的盲段在新半线一侧无界延伸（旧半线碰撞只截断左端）",
+        "unbounded_witness_construction": {
+          "d1": 1,
+          "note": "对任意 r∈[0,R)，取该 d1 后 [r 之后最后一个旧半线碰撞+1, +∞) 全程无碰撞"
+        }
+      },
+      "enumeration": null,
+      "work": {
+        "gcd_lcm": 4,
+        "divisibility_check": 1,
+        "_total": 5
+      }
+    },
+    "C3A": {
+      "event_id": "C3A",
+      "title": "跨周期（A 带边界）",
+      "lmin": 2,
+      "lmin_witness": [
+        11,
+        12
+      ],
+      "lmax": "UNBOUNDED",
+      "lmax_witness": null,
+      "proof": {
+        "band": "A",
+        "boundary_form": "b = k*p",
+        "crossing_interval": "[b-1, b]",
+        "length": 2,
+        "membership_guards": "b 恒为 A 刻度；p>1 时 b-1 不是 A 刻度",
+        "indicator_modulus": 3,
+        "forbidden_residues": [],
+        "reason": "g ∤ d 且守卫不成立：两个刻度都不可能碰撞"
+      },
+      "enumeration": null,
+      "work": {
+        "gcd_lcm": 6,
+        "divisibility_check": 2,
+        "lc_solve": 2,
+        "_total": 10
+      }
+    },
+    "C3B": {
+      "event_id": "C3B",
+      "title": "跨周期（B 带边界）",
+      "lmin": 2,
+      "lmin_witness": [
+        17,
+        18
+      ],
+      "lmax": "UNBOUNDED",
+      "lmax_witness": null,
+      "proof": {
+        "band": "B",
+        "boundary_form": "b = k*q",
+        "crossing_interval": "[b-1, b]",
+        "length": 2,
+        "membership_guards": "b 仅在 d=0 时为 B 刻度，b-1 仅在 d=q-1 时为 B 刻度",
+        "indicator_modulus": 12,
+        "forbidden_residues": [],
+        "reason": "g ∤ d 且守卫不成立：两个刻度都不可能碰撞"
+      },
+      "enumeration": null,
+      "work": {
+        "gcd_lcm": 8,
+        "divisibility_check": 3,
+        "lc_solve": 4,
+        "_total": 15
+      }
+    }
+  },
+  "enumeration_crosscheck": {
+    "work": {
+      "tick_check": 5896,
+      "scheduled_check": 74,
+      "phase_combo": 72,
+      "boundary_enumeration": 13,
+      "boundary_scan": 2,
+      "_total": 6057
+    },
+    "compared": {
+      "C1": {
+        "analytic_lmin": 1,
+        "enum_lmin": 1,
+        "analytic_lmax": "UNBOUNDED",
+        "enum_lmax": "UNBOUNDED",
+        "agree": true
+      },
+      "C2": {
+        "analytic_lmin": 1,
+        "enum_lmin": 1,
+        "analytic_lmax": "UNBOUNDED",
+        "enum_lmax": "UNBOUNDED",
+        "agree": true
+      },
+      "C3A": {
+        "analytic_lmin": 2,
+        "enum_lmin": 2,
+        "analytic_lmax": "UNBOUNDED",
+        "enum_lmax": "UNBOUNDED",
+        "agree": true
+      },
+      "C3B": {
+        "analytic_lmin": 2,
+        "enum_lmin": 2,
+        "analytic_lmax": "UNBOUNDED",
+        "enum_lmax": "UNBOUNDED",
+        "agree": true
+      }
+    },
+    "all_agree": true
+  },
+  "benchmark": null,
+  "sha256": "3abf3bb5279b3b5b4fb1767e52fb12b6380cfa29493c321b11f1945acecf6584"
+}
